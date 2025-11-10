@@ -456,6 +456,118 @@ footer:hover a {
     transform: translateX(0.25rem);
 }
 
+/* =======================
+   CONTADOR GLOBAL (pill)
+   ======================= */
+.visit-counter {
+    --pill-bg: rgba(255, 255, 255, .10);
+    --pill-bd: rgba(255, 255, 255, .20);
+    --glow: 0 10px 30px rgba(0, 0, 0, .25), inset 0 0 20px rgba(255, 255, 255, .06);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: var(--pill-bg);
+    border: 1px solid var(--pill-bd);
+    backdrop-filter: blur(6px);
+    box-shadow: var(--glow);
+    position: relative;
+    margin: 10px 0;
+}
+
+.visit-counter::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(120px 40px at 20% 0%, rgba(255, 255, 255, .25), transparent 60%);
+    mix-blend-mode: screen;
+    opacity: .6;
+}
+
+.visit-counter .eye {
+    font-size: 18px;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35));
+}
+
+.visit-counter .label {
+    font-weight: 700;
+    letter-spacing: .3px;
+    color: #e8edf8;
+    opacity: .9
+}
+
+.visit-counter .value {
+    font-variant-numeric: tabular-nums;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15);
+}
+
+/* animação ao atualizar */
+@keyframes popIn {
+    0% {
+        transform: scale(.9);
+        opacity: .6
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1
+    }
+}
+
+.value.pop {
+    animation: popIn .35s ease-out;
+}
+
+/* posicionamento no header (opcional): alinhar à direita em telas largas */
+header .visit-counter {
+    margin-left: auto;
+}
+
+@media (max-width:700px) {
+    header .visit-counter {
+        margin-left: 0;
+    }
+}
+
+/* toque de cor por clima (combina com seus temas) */
+body.weather-clear .visit-counter {
+    background: rgba(255, 255, 255, .12);
+}
+
+body.weather-rain .visit-counter {
+    background: rgba(180, 200, 220, .12);
+}
+
+body.weather-thunder .visit-counter {
+    background: rgba(140, 160, 190, .12);
+}
+
+body.weather-snow .visit-counter {
+    background: rgba(240, 250, 255, .14);
+}
+
+body.weather-fog .visit-counter {
+    background: rgba(220, 230, 240, .12);
+}
+
+/* modo noturno (segue seu prefers-color-scheme) */
+@media (prefers-color-scheme: dark) {
+    .visit-counter {
+        --pill-bg: rgba(255, 255, 255, .08);
+        --pill-bd: rgba(255, 255, 255, .18);
+    }
+}
+
+
 /* Responsivo */
 @media (max-width:900px) {
     .current-grid {
@@ -488,3 +600,28 @@ footer:hover a {
         font-size: 46px
     }
 }
+
+/* ===== Contador: efeito de marco ===== */
+@keyframes glowPulse {
+  0%   { box-shadow: 0 0 0 rgba(255,255,255,0), 0 0 0 rgba(127,168,255,0); transform: scale(1); }
+  40%  { box-shadow: 0 0 24px rgba(255,255,255,.35), 0 0 60px rgba(127,168,255,.35); transform: scale(1.02); }
+  70%  { box-shadow: 0 0 40px rgba(255,255,255,.25), 0 0 90px rgba(127,168,255,.25); transform: scale(1.015); }
+  100% { box-shadow: 0 0 0 rgba(255,255,255,0), 0 0 0 rgba(127,168,255,0); transform: scale(1); }
+}
+.visit-counter.milestone {
+  animation: glowPulse 1.4s ease-out 1;
+}
+
+/* pequenas “faíscas” */
+.visit-counter .spark {
+  position: absolute; inset: -6px;
+  pointer-events: none;
+  background:
+    radial-gradient(6px 6px at 15% 30%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(7px 7px at 75% 20%, rgba(127,200,255,.5), transparent 60%),
+    radial-gradient(5px 5px at 60% 75%, rgba(255,255,255,.45), transparent 60%),
+    radial-gradient(4px 4px at 30% 70%, rgba(127,200,255,.4), transparent 60%);
+  opacity: 0; filter: blur(.3px);
+  transition: opacity .25s ease-out;
+}
+.visit-counter.milestone .spark { opacity: .9; }

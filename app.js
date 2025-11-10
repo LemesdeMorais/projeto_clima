@@ -197,3 +197,110 @@ form.addEventListener("submit", async (e) => {
         btn.disabled = false;
     }
 });
+
+
+
+// =====================================
+// CONTADOR GLOBAL (CountAPI) com anti-duplo por IP/dia
+// + animação quando atinge marcos (1k, 10k, ...)
+// =====================================
+(function initSmartGlobalCounter() {
+    const valueEl = document.getElementById("visit-total");
+    const pillEl = document.querySelector(".visit-counter");
+    if (!valueEl || !pillEl) return;
+
+    // ---- Config ----
+    const NAMESPACE = "projeto_clima_github_pages";
+    const KEY = "visitas_totais";
+
+    // marcos que disparam o brilho
+    const MILESTONES = [1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+
+    // util: hoje YYYY-MM-DD
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    // pega IP público (IPv6/IPv4). Se falhar, volta "unknown"
+    async function getIP() {
+        try {
+            const r = await fetch("https://api64.ipify.org?format=json", { cache: "no-store" });
+            const j = await r.json();
+            return j.ip || "unknown";
+        } catch { return "unknown"; }
+    }
+
+    // leitura/escrita local para evitar recarregamento duplicado no mesmo IP/dia
+    function getLocalKey(ip) { return `gp-count::${todayStr}::${ip}`; }
+    function alreadyCounted(ip) { return localStorage.getItem(getLocalKey(ip)) === "1"; }
+    function markCounted(ip) { try { localStorage.setItem(getLocalKey(ip), "1"); } catch { } }
+
+    // lê valor atual sem incrementar (caso precise comparar com session anterior)
+    async function getCurrent() {
+        try {
+            const r = await fetch(`https://api.countapi.xyz/get/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`, { cache: "no-store" });
+            const j = await r.json();
+            return (j && typeof j.value === "number") ? j.value : 0;
+        } catch { return 0; }
+    }
+
+    // incrementa contador global
+    async function hitCounter() {
+        const r = await fetch(`https://api.countapi.xyz/hit/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`, { cache: "no-store" });
+        const j = await r.json();
+        return (j && typeof j.value === "number") ? j.value : 0;
+    }
+
+    // animações
+    function popNumber() {
+        valueEl.classList.remove("pop"); void valueEl.offsetWidth; valueEl.classList.add("pop");
+    }
+    function playMilestone() {
+        pillEl.classList.remove("milestone"); void pillEl.offsetWidth; pillEl.classList.add("milestone");
+        // spark layer (cria uma vez)
+        if (!pillEl.querySelector(".spark")) {
+            const s = document.createElement("div"); s.className = "spark"; pillEl.appendChild(s);
+        }
+        // remove brilho após um tempinho
+        setTimeout(() => { pillEl.classList.remove("milestone"); }, 1600);
+    }
+
+    function fmt(n) { return new Intl.NumberFormat("pt-BR").format(n); }
+
+    // verifica se cruzou algum marco entre prev -> current
+    function crossedMilestone(prev, current) {
+        for (const m of MILESTONES) {
+            if (prev < m && current >= m) return true;
+        }
+        return false;
+    }
+
+    (async () => {
+        // último valor visto na sessão (para detectar cruzamento de marco)
+        const prevSessionVal = Number(sessionStorage.getItem("gp-prev-value") || "0");
+
+        const ip = await getIP();
+
+        // se já contou hoje nesse IP, só mostra o valor atual sem incrementar
+        let totalBefore = await getCurrent();
+        let totalAfter = totalBefore;
+
+        if (!alreadyCounted(ip)) {
+            totalAfter = await hitCounter();
+            markCounted(ip);
+        }
+
+        // exibe com formatação
+        valueEl.textContent = fmt(totalAfter);
+        popNumber();
+
+        // salva para próxima navegação na mesma sessão
+        sessionStorage.setItem("gp-prev-value", String(totalAfter));
+
+        // dispara brilho se bateu marco (comparando com valor antes de atualizar
+        // e também com o da sessão anterior — cobre cenários de primeira visita do dia)
+        if (crossedMilestone(totalBefore, totalAfter) || crossedMilestone(prevSessionVal, totalAfter)) {
+            playMilestone();
+        }
+    })();
+})();
+
+
