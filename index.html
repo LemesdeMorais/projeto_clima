@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Previsão do Tempo da Rafa Lemes</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <!-- Background Animado -->
+    <div id="bg-animated">
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+
+        <!-- Chuva -->
+        <div class="rain-container"></div>
+
+        <!-- Neve -->
+        <div class="snow-container"></div>
+    </div>
+
+    <!-- App -->
+    <div class="app">
+        <header class="container">
+            <h1>Previsão do Tempo </h1>
+
+            <form id="search-form" class="search" autocomplete="off">
+                <input id="city-input" type="text" placeholder="Digite o nome da cidade" required />
+                <button id="search-btn" type="submit">Buscar</button>
+            </form>
+
+            <p class="hint">Fonte: Open-Meteo</p>
+            <section id="status" class="status" aria-live="polite"></section>
+        </header>
+
+        <main class="container">
+            <section id="current" class="card hidden">
+                <h2>Agora em <span id="place-name">—</span></h2>
+                <div class="current-grid">
+                    <div class="current-temp">
+                        <div id="current-emoji" class="emoji">⛅</div>
+                        <div>
+                            <div class="temp"><span id="temp-now">—</span>°C</div>
+                            <div id="desc-now" class="muted">—</div>
+                        </div>
+                    </div>
+                    <ul class="metrics">
+                        <li><strong>Sensação:</strong> <span id="feels-like">—</span>°C</li>
+                        <li><strong>Umidade:</strong> <span id="humidity">—</span>%</li>
+                        <li><strong>Vento:</strong> <span id="wind">—</span> km/h</li>
+                        <li><strong>Direção do vento:</strong> <span id="wind-dir">—</span></li>
+                        <li><strong>Chuva (últ. hora):</strong> <span id="precip">—</span> mm</li>
+                        <li><strong>Atualização:</strong> <span id="updated-at">—</span></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="daily" class="card hidden">
+                <h2>Próximos 5 dias</h2>
+                <div id="daily-grid" class="daily-grid"></div>
+            </section>
+        </main>
+
+        <footer>
+            Feito com ❤️ e café por
+            <a href="https://lemesdemorais.github.io/Front-end-Rafaela/" target="_blank"
+                rel="noopener noreferrer">Rafaela
+                Lemes</a>
+        </footer>
+    </div>
+
+    <!-- TEMPLATE -->
+    <template id="day-card-template">
+        <div class="day-card">
+            <div class="day-name">—</div>
+            <div class="day-emoji">⛅</div>
+            <div class="day-desc muted">—</div>
+            <div class="day-temps">
+                <span class="max">—°</span>
+                <span class="min">—°</span>
+            </div>
+            <div class="day-extra muted">
+                💧 <span class="rain">—</span> mm · 🌬 <span class="wind">—</span> km/h
+            </div>
+        </div>
+    </template>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
