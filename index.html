@@ -9,6 +9,7 @@
 </head>
 
 <body>
+
     <!-- Background Animado -->
     <div id="bg-animated">
         <div class="cloud"></div>
@@ -27,7 +28,7 @@
     <!-- App -->
     <div class="app">
         <header class="container">
-            <h1>Previsão do Tempo </h1>
+            <h1>Previsão do Tempo</h1>
 
             <form id="search-form" class="search" autocomplete="off">
                 <input id="city-input" type="text" placeholder="Digite o nome da cidade" required />
@@ -39,8 +40,10 @@
         </header>
 
         <main class="container">
+            <!-- Clima atual -->
             <section id="current" class="card hidden">
                 <h2>Agora em <span id="place-name">—</span></h2>
+
                 <div class="current-grid">
                     <div class="current-temp">
                         <div id="current-emoji" class="emoji">⛅</div>
@@ -49,6 +52,7 @@
                             <div id="desc-now" class="muted">—</div>
                         </div>
                     </div>
+
                     <ul class="metrics">
                         <li><strong>Sensação:</strong> <span id="feels-like">—</span>°C</li>
                         <li><strong>Umidade:</strong> <span id="humidity">—</span>%</li>
@@ -60,6 +64,7 @@
                 </div>
             </section>
 
+            <!-- Previsão de 5 dias -->
             <section id="daily" class="card hidden">
                 <h2>Próximos 5 dias</h2>
                 <div id="daily-grid" class="daily-grid"></div>
@@ -68,8 +73,9 @@
 
         <footer>
             Feito com ❤️ e café por
-            <a href="https://lemesdemorais.github.io/Front-end-Rafaela/" target="_blank"
-                rel="noopener noreferrer">Rafaela Lemes</a>
+            <a href="https://lemesdemorais.github.io/Front-end-Rafaela/" target="_blank" rel="noopener noreferrer">
+                Rafaela Lemes
+            </a>
             <br>
             <!-- Contador global de visitas -->
             <div class="visit-counter" aria-live="polite" title="Contador global de visitas">
@@ -77,13 +83,10 @@
                 <span class="label">Visitas</span>
                 <span id="visit-total" class="value">—</span>
             </div>
-
-
-
         </footer>
     </div>
 
-    <!-- TEMPLATE -->
+    <!-- Template do card do dia -->
     <template id="day-card-template">
         <div class="day-card">
             <div class="day-name">—</div>
@@ -98,6 +101,8 @@
             </div>
         </div>
     </template>
+
+ 
 
     <script src="app.js"></script>
 </body>

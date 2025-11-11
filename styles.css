@@ -7,15 +7,18 @@
     --danger: #ff6b6b;
     --radius: 18px;
     --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+
+    /* === adicionadas para o footer (antes faltavam!) === */
+    --white: #ffffff;
 }
 
 * {
-    box-sizing: border-box
+    box-sizing: border-box;
 }
 
 html,
 body {
-    height: 100%
+    height: 100%;
 }
 
 body {
@@ -23,22 +26,20 @@ body {
     color: var(--text);
     font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans";
     background: #0a1628;
-    /* fallback */
     overflow-x: hidden;
     position: relative;
 }
 
-/* ========== ANIMAÇÃO DE FUNDO DINÂMICA ========== */
+/* ========== ANIMAÇÃO DE FUNDO ========== */
 #bg-animated {
     position: fixed;
     inset: 0;
     z-index: 0;
     overflow: hidden;
-    /* base “céu” */
     background: radial-gradient(ellipse 1200px 600px at 70% 20%, #1e3a8a 0%, #0f172a 50%, #020617 100%);
 }
 
-/* Nuvens suaves */
+/* Nuvens */
 .cloud {
     position: absolute;
     background: rgba(255, 255, 255, 0.08);
@@ -93,11 +94,11 @@ body {
 
 @keyframes float {
     0% {
-        transform: translateX(0)
+        transform: translateX(0);
     }
 
     100% {
-        transform: translateX(calc(100vw + 400px))
+        transform: translateX(calc(100vw + 400px));
     }
 }
 
@@ -116,16 +117,16 @@ body {
     0%,
     100% {
         opacity: .3;
-        transform: scale(1)
+        transform: scale(1);
     }
 
     50% {
         opacity: 1;
-        transform: scale(1.2)
+        transform: scale(1.2);
     }
 }
 
-/* Partículas de chuva/neve (hidden por padrão) */
+/* Chuva / Neve */
 .rain-container,
 .snow-container {
     position: absolute;
@@ -148,16 +149,16 @@ body {
 @keyframes rain-fall {
     0% {
         transform: translateY(-100px);
-        opacity: 0
+        opacity: 0;
     }
 
     10% {
-        opacity: 1
+        opacity: 1;
     }
 
     100% {
         transform: translateY(100vh);
-        opacity: .3
+        opacity: .3;
     }
 }
 
@@ -174,98 +175,62 @@ body {
 @keyframes snow-fall {
     0% {
         transform: translateY(-100px) rotate(0deg);
-        opacity: 0
+        opacity: 0;
     }
 
     10% {
-        opacity: 1
+        opacity: 1;
     }
 
     100% {
         transform: translateY(100vh) rotate(360deg);
-        opacity: .5
+        opacity: .5;
     }
 }
 
-/* ======== FUNDOS TEMÁTICOS (DIA) ======== */
-/* Ensolarado (céu dia vibrante) */
+/* Temas por clima */
 body.weather-clear #bg-animated {
-    background: radial-gradient(ellipse 1200px 600px at 70% 20%, #6ec2ff 0%, #2b8bd8 45%, #0e295a 100%);
+    background: radial-gradient(ellipse 1200px 600px at 70% 20%, #6ec2ff 0%, #2b8bd8 45%, #0e295a 100%) !important;
 }
 
-/* Parcial/Nublado */
 body.weather-cloudy #bg-animated {
-    background: radial-gradient(ellipse 1200px 600px at 70% 20%, #a8c5e6 0%, #6a8fb5 45%, #2c415c 100%);
+    background: radial-gradient(ellipse 1200px 600px at 70% 20%, #a8c5e6 0%, #6a8fb5 45%, #2c415c 100%)!important;
 }
 
-/* Chuva */
 body.weather-rain #bg-animated {
-    background: radial-gradient(ellipse 1200px 600px at 70% 20%, #5f7a93 0%, #364b5f 45%, #1a2431 100%);
+    background: radial-gradient(ellipse 1200px 600px at 70% 20%, #5f7a93 0%, #364b5f 45%, #1a2431 100%)!important;
 }
 
 body.weather-rain .rain-container {
     display: block;
 }
 
-/* Trovoada */
 body.weather-thunder #bg-animated {
-    background: radial-gradient(ellipse 1200px 600px at 70% 20%, #4c5d74 0%, #2b3545 45%, #0b0f16 100%);
+    background: radial-gradient(ellipse 1200px 600px at 70% 20%, #4c5d74 0%, #2b3545 45%, #0b0f16 100%)!important;
 }
 
 body.weather-thunder .rain-container {
     display: block;
 }
 
-/* Neve */
 body.weather-snow #bg-animated {
-    background: radial-gradient(ellipse 1200px 600px at 70% 20%, #e3f0ff 0%, #a3c1df 45%, #476386 100%);
+    background: radial-gradient(ellipse 1200px 600px at 70% 20%, #e3f0ff 0%, #a3c1df 45%, #476386 100%)!important;
 }
 
 body.weather-snow .snow-container {
     display: block;
 }
 
-/* Névoa */
 body.weather-fog #bg-animated {
-    background: radial-gradient(ellipse 1200px 600px at 70% 20%, #c5d0db 0%, #8c9aa7 45%, #485463 100%);
+    background: radial-gradient(ellipse 1200px 600px at 70% 20%, #c5d0db 0%, #8c9aa7 45%, #485463 100%)!important;
 }
 
-/* ======== MODO NOTURNO (automático por esquema do SO) ======== */
-/* Quando o dispositivo/sistema entrar em modo escuro (normalmente à noite),
-   ajustamos as paletas para “céu noturno”. */
-@media (prefers-color-scheme: dark) {
-    body.weather-clear #bg-animated {
-        background: radial-gradient(ellipse 1200px 600px at 70% 20%, #1a2870 0%, #0d1c3e 45%, #030a18 100%);
-    }
-
-    body.weather-cloudy #bg-animated {
-        background: radial-gradient(ellipse 1200px 600px at 70% 20%, #6e82a1 0%, #3d4a63 45%, #171e2b 100%);
-    }
-
-    body.weather-rain #bg-animated {
-        background: radial-gradient(ellipse 1200px 600px at 70% 20%, #3d5064 0%, #223041 45%, #0b121b 100%);
-    }
-
-    body.weather-thunder #bg-animated {
-        background: radial-gradient(ellipse 1200px 600px at 70% 20%, #2c3447 0%, #171d29 45%, #05070c 100%);
-    }
-
-    body.weather-snow #bg-animated {
-        background: radial-gradient(ellipse 1200px 600px at 70% 20%, #b8cce0 0%, #6e8aa8 45%, #2b3c55 100%);
-    }
-
-    body.weather-fog #bg-animated {
-        background: radial-gradient(ellipse 1200px 600px at 70% 20%, #9aa6b2 0%, #5e6a77 45%, #2b3440 100%);
-    }
-}
-
-/* camada do app */
+/* App */
 .app {
     position: relative;
     z-index: 1;
 }
 
-/* Layout */
 .container {
     width: min(1100px, 92%);
     margin: 0 auto;
@@ -276,6 +241,7 @@ header {
 }
 
 h1 {
+    text-align: center;
     margin: 0 0 14px;
     font-size: clamp(1.6rem, 4vw, 2.6rem);
     font-weight: 800;
@@ -299,7 +265,7 @@ h1 {
 }
 
 .search input::placeholder {
-    color: #c9d1e0aa
+    color: #c9d1e0aa;
 }
 
 .search button {
@@ -313,35 +279,28 @@ h1 {
 }
 
 .search button:hover {
-    padding: 16px 20px;
-    border-radius: 14px;
-    border: none;
-    color: #f7f9fb;
     background: linear-gradient(135deg, var(--primary), #a79114);
-    font-weight: 800;
-    cursor: pointer;
+    color: #fff;
 }
 
-
-
-
+/* Texto e cartões */
 .hint {
     color: var(--muted);
-    margin: 10px 0 0
+    margin: 10px 0 0;
 }
 
 .status {
     min-height: 24px;
     color: var(--muted);
-    margin-top: 8px
+    margin-top: 8px;
 }
 
 .status.error {
-    color: var(--danger)
+    color: var(--danger);
 }
 
 .hidden {
-    display: none
+    display: none;
 }
 
 .card {
@@ -357,48 +316,43 @@ h1 {
 .current-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 18px
+    gap: 18px;
 }
 
 .current-temp {
     display: flex;
     gap: 14px;
-    align-items: center
+    align-items: center;
 }
 
 .emoji {
-    font-size: 56px
+    font-size: 56px;
 }
 
 .temp {
     font-size: 44px;
     font-weight: 800;
-    line-height: 1
-}
-
-.muted {
-    color: var(--muted)
+    line-height: 1;
 }
 
 .metrics {
-    margin: 0;
-    padding: 0;
     list-style: none;
+    padding: 0;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px 12px
+    gap: 10px 12px;
 }
 
 .metrics li {
     background: rgba(255, 255, 255, .05);
     padding: 10px 12px;
-    border-radius: 12px
+    border-radius: 12px;
 }
 
 .daily-grid {
     display: grid;
     gap: 12px;
-    grid-template-columns: repeat(5, 1fr)
+    grid-template-columns: repeat(5, 1fr);
 }
 
 .day-card {
@@ -406,27 +360,27 @@ h1 {
     border: 1px solid var(--bord);
     border-radius: 14px;
     padding: 12px;
-    text-align: center
+    text-align: center;
 }
 
 .day-name {
-    font-weight: 700
+    font-weight: 700;
 }
 
 .day-emoji {
     font-size: 28px;
-    margin: 4px 0
+    margin: 4px 0;
 }
 
 .day-temps {
     display: flex;
     justify-content: center;
     gap: 10px;
-    font-size: 18px
+    font-size: 18px;
 }
 
 .day-temps .min {
-    color: var(--muted)
+    color: var(--muted);
 }
 
 /* FOOTER */
@@ -436,19 +390,14 @@ footer {
     font-weight: 500;
     text-align: center;
     color: var(--white);
-    background: linear-gradient(to right top, var(--purple-500), var(--purple-800));
 }
 
 footer a {
     color: var(--purple-50);
     font-weight: 500;
     display: inline-block;
-    /* necessário para o transform funcionar */
     transition: all 0.3s ease;
-    /* animação suave */
 }
-
-
 
 footer:hover a {
     color: #71afe5;
@@ -456,48 +405,29 @@ footer:hover a {
     transform: translateX(0.25rem);
 }
 
-/* =======================
-   CONTADOR GLOBAL (pill)
-   ======================= */
-.visit-counter {
-    --pill-bg: rgba(255, 255, 255, .10);
-    --pill-bd: rgba(255, 255, 255, .20);
-    --glow: 0 10px 30px rgba(0, 0, 0, .25), inset 0 0 20px rgba(255, 255, 255, .06);
 
+/* Contador de visitas */
+.visit-counter {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     padding: 10px 14px;
     border-radius: 999px;
-    background: var(--pill-bg);
-    border: 1px solid var(--pill-bd);
+    background: rgba(255, 255, 255, .10);
+    border: 1px solid rgba(255, 255, 255, .20);
     backdrop-filter: blur(6px);
-    box-shadow: var(--glow);
-    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25), inset 0 0 20px rgba(255, 255, 255, .06);
     margin: 10px 0;
-}
-
-.visit-counter::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(120px 40px at 20% 0%, rgba(255, 255, 255, .25), transparent 60%);
-    mix-blend-mode: screen;
-    opacity: .6;
 }
 
 .visit-counter .eye {
     font-size: 18px;
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35));
 }
 
 .visit-counter .label {
     font-weight: 700;
-    letter-spacing: .3px;
     color: #e8edf8;
-    opacity: .9
+    opacity: .9;
 }
 
 .visit-counter .value {
@@ -507,19 +437,17 @@ footer:hover a {
     border-radius: 10px;
     background: rgba(255, 255, 255, .12);
     border: 1px solid rgba(255, 255, 255, .15);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15);
 }
 
-/* animação ao atualizar */
 @keyframes popIn {
     0% {
         transform: scale(.9);
-        opacity: .6
+        opacity: .6;
     }
 
     100% {
         transform: scale(1);
-        opacity: 1
+        opacity: 1;
     }
 }
 
@@ -527,55 +455,54 @@ footer:hover a {
     animation: popIn .35s ease-out;
 }
 
-/* posicionamento no header (opcional): alinhar à direita em telas largas */
-header .visit-counter {
-    margin-left: auto;
-}
+/* Animação quando atinge marco */
+@keyframes glowPulse {
+    0% {
+        box-shadow: 0 0 0 rgba(255, 255, 255, 0), 0 0 0 rgba(127, 168, 255, 0);
+        transform: scale(1);
+    }
 
-@media (max-width:700px) {
-    header .visit-counter {
-        margin-left: 0;
+    40% {
+        box-shadow: 0 0 24px rgba(255, 255, 255, .35), 0 0 60px rgba(127, 168, 255, .35);
+        transform: scale(1.02);
+    }
+
+    70% {
+        box-shadow: 0 0 40px rgba(255, 255, 255, .25), 0 0 90px rgba(127, 168, 255, .25);
+        transform: scale(1.015);
+    }
+
+    100% {
+        box-shadow: 0 0 0 rgba(255, 255, 255, 0), 0 0 0 rgba(127, 168, 255, 0);
+        transform: scale(1);
     }
 }
 
-/* toque de cor por clima (combina com seus temas) */
-body.weather-clear .visit-counter {
-    background: rgba(255, 255, 255, .12);
+.visit-counter.milestone {
+    animation: glowPulse 1.4s ease-out 1;
 }
 
-body.weather-rain .visit-counter {
-    background: rgba(180, 200, 220, .12);
+.visit-counter .spark {
+    position: absolute;
+    inset: -6px;
+    pointer-events: none;
+    background:
+        radial-gradient(6px 6px at 15% 30%, rgba(255, 255, 255, .55), transparent 60%),
+        radial-gradient(7px 7px at 75% 20%, rgba(127, 200, 255, .5), transparent 60%),
+        radial-gradient(5px 5px at 60% 75%, rgba(255, 255, 255, .45), transparent 60%),
+        radial-gradient(4px 4px at 30% 70%, rgba(127, 200, 255, .4), transparent 60%);
+    opacity: 0;
+    transition: opacity .25s ease-out;
 }
 
-body.weather-thunder .visit-counter {
-    background: rgba(140, 160, 190, .12);
+.visit-counter.milestone .spark {
+    opacity: .9;
 }
 
-body.weather-snow .visit-counter {
-    background: rgba(240, 250, 255, .14);
-}
-
-body.weather-fog .visit-counter {
-    background: rgba(220, 230, 240, .12);
-}
-
-/* modo noturno (segue seu prefers-color-scheme) */
-@media (prefers-color-scheme: dark) {
-    .visit-counter {
-        --pill-bg: rgba(255, 255, 255, .08);
-        --pill-bd: rgba(255, 255, 255, .18);
-    }
-}
-
-
-/* Responsivo */
+/* Responsividade */
 @media (max-width:900px) {
     .current-grid {
         grid-template-columns: 1fr;
-    }
-
-    .metrics {
-        grid-template-columns: 1fr 1fr;
     }
 
     .daily-grid {
@@ -593,35 +520,59 @@ body.weather-fog .visit-counter {
     }
 
     .temp {
-        font-size: 36px
+        font-size: 36px;
     }
 
     .emoji {
-        font-size: 46px
+        font-size: 46px;
     }
 }
 
-/* ===== Contador: efeito de marco ===== */
-@keyframes glowPulse {
-  0%   { box-shadow: 0 0 0 rgba(255,255,255,0), 0 0 0 rgba(127,168,255,0); transform: scale(1); }
-  40%  { box-shadow: 0 0 24px rgba(255,255,255,.35), 0 0 60px rgba(127,168,255,.35); transform: scale(1.02); }
-  70%  { box-shadow: 0 0 40px rgba(255,255,255,.25), 0 0 90px rgba(127,168,255,.25); transform: scale(1.015); }
-  100% { box-shadow: 0 0 0 rgba(255,255,255,0), 0 0 0 rgba(127,168,255,0); transform: scale(1); }
-}
-.visit-counter.milestone {
-  animation: glowPulse 1.4s ease-out 1;
+/* =============================
+   Tema SNOW → fontes escuras
+   ============================= */
+body.weather-snow {
+    color: #0b0b0b !important;
 }
 
-/* pequenas “faíscas” */
-.visit-counter .spark {
-  position: absolute; inset: -6px;
-  pointer-events: none;
-  background:
-    radial-gradient(6px 6px at 15% 30%, rgba(255,255,255,.55), transparent 60%),
-    radial-gradient(7px 7px at 75% 20%, rgba(127,200,255,.5), transparent 60%),
-    radial-gradient(5px 5px at 60% 75%, rgba(255,255,255,.45), transparent 60%),
-    radial-gradient(4px 4px at 30% 70%, rgba(127,200,255,.4), transparent 60%);
-  opacity: 0; filter: blur(.3px);
-  transition: opacity .25s ease-out;
+body.weather-snow footer {
+    color: #000 !important;
 }
-.visit-counter.milestone .spark { opacity: .9; }
+
+body.weather-snow footer a {
+    color: #000 !important;
+}
+
+body.weather-snow footer:hover a {
+    color: #333 !important;
+}
+
+
+body.weather-snow h1,
+body.weather-snow h2,
+body.weather-snow h3,
+body.weather-snow p,
+body.weather-snow span,
+body.weather-snow .label,
+body.weather-snow .value,
+body.weather-snow .hint,
+body.weather-snow .status,
+body.weather-snow .day-name,
+body.weather-snow .day-desc,
+body.weather-snow .temp,
+body.weather-snow .emoji {
+    color: #0b0b0b !important;
+}
+
+/* Corrige botões / textos dentro de componentes */
+body.weather-snow .visit-counter,
+body.weather-snow .card,
+body.weather-snow .day-card,
+body.weather-snow .metrics li {
+    color: #0b0b0b !important;
+}
+
+/* Placeholder do input */
+body.weather-snow input::placeholder {
+    color: #4a4a4a !important;
+}

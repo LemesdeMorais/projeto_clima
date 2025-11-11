@@ -91,10 +91,36 @@ const dayTpl = document.getElementById("day-card-template");
 
 if (!dayTpl) throw new Error("Template diário não encontrado.");
 
+/* ===== util ===== */
 function setStatus(msg, type = "info") {
     statusEl.textContent = msg || "";
     statusEl.classList.toggle("error", type === "error");
 }
+
+/* Corrigida: remove apenas classes weather-* e mantém o resto */
+function updateBackground(theme) {
+    const themes = ["clear", "cloudy", "rain", "thunder", "snow", "fog"];
+    const finalTheme = themes.includes(theme) ? theme : "cloudy";
+
+    // remove classes antigas
+    document.body.classList.forEach(c => {
+        if (c.startsWith("weather-")) {
+            document.body.classList.remove(c);
+        }
+    });
+
+    // adiciona a nova classe
+    document.body.classList.add(`weather-${finalTheme}`);
+
+    // controla apenas o que precisa aparecer
+    const rainEl = document.querySelector(".rain-container");
+    const snowEl = document.querySelector(".snow-container");
+
+    if (rainEl) rainEl.style.display = (finalTheme === "rain" || finalTheme === "thunder") ? "block" : "none";
+    if (snowEl) snowEl.style.display = (finalTheme === "snow") ? "block" : "none";
+}
+
+
 
 async function geocodeCity(city) {
     const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
@@ -107,7 +133,11 @@ async function geocodeCity(city) {
     const data = await res.json();
     if (!data.results || !data.results.length) throw new Error("Cidade não encontrada.");
     const r = data.results[0];
-    return { lat: r.latitude, lon: r.longitude, label: [r.name, r.admin1, r.country].filter(Boolean).join(", ") };
+    return {
+        lat: r.latitude,
+        lon: r.longitude,
+        label: [r.name, r.admin1, r.country].filter(Boolean).join(", ")
+    };
 }
 
 async function fetchForecast(lat, lon) {
@@ -116,22 +146,26 @@ async function fetchForecast(lat, lon) {
     url.searchParams.set("longitude", lon);
     url.searchParams.set("timezone", "auto");
     url.searchParams.set("current", [
-        "temperature_2m", "apparent_temperature", "relative_humidity_2m",
-        "precipitation", "weather_code", "wind_speed_10m", "wind_direction_10m"
+        "temperature_2m",
+        "apparent_temperature",
+        "relative_humidity_2m",
+        "precipitation",
+        "weather_code",
+        "wind_speed_10m",
+        "wind_direction_10m"
     ].join(","));
     url.searchParams.set("daily", [
-        "weather_code", "temperature_2m_max", "temperature_2m_min",
-        "precipitation_sum", "wind_speed_10m_max"
+        "weather_code",
+        "temperature_2m_max",
+        "temperature_2m_min",
+        "precipitation_sum",
+        "wind_speed_10m_max"
     ].join(","));
     url.searchParams.set("forecast_days", "5");
+
     const res = await fetch(url.toString());
     if (!res.ok) throw new Error("Falha ao obter previsão.");
     return res.json();
-}
-
-function updateBackground(theme) {
-    document.body.className = '';
-    document.body.classList.add(`weather-${theme}`);
 }
 
 function renderCurrent(place, current, tz) {
@@ -145,7 +179,11 @@ function renderCurrent(place, current, tz) {
     windEl.textContent = Math.round(current.wind_speed_10m);
     windDirEl.textContent = `${Math.round(current.wind_direction_10m)}° (${degToCompass(current.wind_direction_10m)})`;
     precipEl.textContent = (current.precipitation ?? 0).toFixed(1);
-    updatedAtEl.textContent = new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeStyle: "short", timeZone: tz }).format(new Date(current.time));
+    updatedAtEl.textContent = new Intl.DateTimeFormat("pt-BR", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: tz
+    }).format(new Date(current.time));
     currentSec.classList.remove("hidden");
 
     // Atualiza background baseado no clima
@@ -170,6 +208,7 @@ function renderDaily(daily) {
     dailySec.classList.remove("hidden");
 }
 
+/* Submit */
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const city = input.value.trim();
@@ -192,48 +231,35 @@ form.addEventListener("submit", async (e) => {
         console.error(err);
         currentSec.classList.add("hidden");
         dailySec.classList.add("hidden");
-        setStatus(err.message || "Ocorreu um erro.", "error");
+        setStatus(err && err.message ? err.message : "Ocorreu um erro.", "error");
     } finally {
         btn.disabled = false;
     }
 });
 
 
-
-// =====================================
-// CONTADOR GLOBAL (CountAPI) com anti-duplo por IP/dia
-// + animação quando atinge marcos (1k, 10k, ...)
-// =====================================
+/* =====================================
+   CONTADOR GLOBAL (CountAPI) com anti-duplo por IP/dia
+   + animação quando atinge marcos (1k, 5k, 10k, ...)
+   ===================================== */
 (function initSmartGlobalCounter() {
     const valueEl = document.getElementById("visit-total");
     const pillEl = document.querySelector(".visit-counter");
     if (!valueEl || !pillEl) return;
 
-    // ---- Config ----
+    // placeholder até carregar
+    valueEl.textContent = "—";
+
     const NAMESPACE = "projeto_clima_github_pages";
     const KEY = "visitas_totais";
 
-    // marcos que disparam o brilho
-    const MILESTONES = [1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+    // anti-duplo por sessão
+    const SESSION_KEY = "gp-session-hit";
+    const alreadyInSession = () => {
+        try { return sessionStorage.getItem(SESSION_KEY) === "1"; } catch { return false; }
+    };
+    const markInSession = () => { try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { } };
 
-    // util: hoje YYYY-MM-DD
-    const todayStr = new Date().toISOString().slice(0, 10);
-
-    // pega IP público (IPv6/IPv4). Se falhar, volta "unknown"
-    async function getIP() {
-        try {
-            const r = await fetch("https://api64.ipify.org?format=json", { cache: "no-store" });
-            const j = await r.json();
-            return j.ip || "unknown";
-        } catch { return "unknown"; }
-    }
-
-    // leitura/escrita local para evitar recarregamento duplicado no mesmo IP/dia
-    function getLocalKey(ip) { return `gp-count::${todayStr}::${ip}`; }
-    function alreadyCounted(ip) { return localStorage.getItem(getLocalKey(ip)) === "1"; }
-    function markCounted(ip) { try { localStorage.setItem(getLocalKey(ip), "1"); } catch { } }
-
-    // lê valor atual sem incrementar (caso precise comparar com session anterior)
     async function getCurrent() {
         try {
             const r = await fetch(`https://api.countapi.xyz/get/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`, { cache: "no-store" });
@@ -242,65 +268,48 @@ form.addEventListener("submit", async (e) => {
         } catch { return 0; }
     }
 
-    // incrementa contador global
     async function hitCounter() {
-        const r = await fetch(`https://api.countapi.xyz/hit/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`, { cache: "no-store" });
-        const j = await r.json();
-        return (j && typeof j.value === "number") ? j.value : 0;
+        try {
+            const r = await fetch(`https://api.countapi.xyz/hit/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`, { cache: "no-store" });
+            const j = await r.json();
+            return (j && typeof j.value === "number") ? j.value : 0;
+        } catch { return 0; }
     }
 
-    // animações
+    function fmt(n) { return new Intl.NumberFormat("pt-BR").format(n); }
     function popNumber() {
         valueEl.classList.remove("pop"); void valueEl.offsetWidth; valueEl.classList.add("pop");
     }
     function playMilestone() {
         pillEl.classList.remove("milestone"); void pillEl.offsetWidth; pillEl.classList.add("milestone");
-        // spark layer (cria uma vez)
         if (!pillEl.querySelector(".spark")) {
             const s = document.createElement("div"); s.className = "spark"; pillEl.appendChild(s);
         }
-        // remove brilho após um tempinho
         setTimeout(() => { pillEl.classList.remove("milestone"); }, 1600);
     }
-
-    function fmt(n) { return new Intl.NumberFormat("pt-BR").format(n); }
-
-    // verifica se cruzou algum marco entre prev -> current
-    function crossedMilestone(prev, current) {
-        for (const m of MILESTONES) {
-            if (prev < m && current >= m) return true;
-        }
-        return false;
-    }
+    const MILESTONES = [1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+    const crossedMilestone = (prev, curr) => MILESTONES.some(m => prev < m && curr >= m);
 
     (async () => {
-        // último valor visto na sessão (para detectar cruzamento de marco)
         const prevSessionVal = Number(sessionStorage.getItem("gp-prev-value") || "0");
 
-        const ip = await getIP();
+        let before = await getCurrent();
+        let after = before;
 
-        // se já contou hoje nesse IP, só mostra o valor atual sem incrementar
-        let totalBefore = await getCurrent();
-        let totalAfter = totalBefore;
-
-        if (!alreadyCounted(ip)) {
-            totalAfter = await hitCounter();
-            markCounted(ip);
+        // incrementa sempre na primeira visita DA SESSÃO;
+        // nas próximas (mesma aba), só lê o valor
+        if (!alreadyInSession()) {
+            after = await hitCounter();
+            markInSession();
         }
 
-        // exibe com formatação
-        valueEl.textContent = fmt(totalAfter);
+        valueEl.textContent = fmt(after);
         popNumber();
 
-        // salva para próxima navegação na mesma sessão
-        sessionStorage.setItem("gp-prev-value", String(totalAfter));
+        try { sessionStorage.setItem("gp-prev-value", String(after)); } catch { }
 
-        // dispara brilho se bateu marco (comparando com valor antes de atualizar
-        // e também com o da sessão anterior — cobre cenários de primeira visita do dia)
-        if (crossedMilestone(totalBefore, totalAfter) || crossedMilestone(prevSessionVal, totalAfter)) {
+        if (crossedMilestone(before, after) || crossedMilestone(prevSessionVal, after)) {
             playMilestone();
         }
     })();
 })();
-
-
