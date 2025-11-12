@@ -1,0 +1,27 @@
+{
+  "name": "projeto_clima",
+  "version": "1.0.0",
+  "description": "Aplicativo web **leve, responsivo e sem dependências** que mostra condições atuais e a **previsão para 5 dias** usando a **Open‑Meteo API**.  \r O visual remete ao **céu**: nuvens suaves, estrelas e **fundo dinâmico** que muda conforme o clima (ensolarado, nublado, chuva, trovoada, neve, neblina).  \r Sem chaves de API. Apenas **`fetch()`** no navegador.",
+  "main": "app.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "jest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LemesdeMorais/projeto_clima.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/LemesdeMorais/projeto_clima/issues"
+  },
+  "homepage": "https://github.com/LemesdeMorais/projeto_clima#readme",
+  "devDependencies": {
+    "jest": "^30.2.0"
+  }
+}
