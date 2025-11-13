@@ -14,6 +14,40 @@ function withTimeout(ms = 8000, parentSignal) {
     return { signal: ac.signal, clear: () => clearTimeout(id) };
 }
 
+/* ===== CACHE LOCAL ===== */
+const CACHE_KEY = "weather-cache-v1";
+const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutos
+
+function loadCache() {
+    try {
+        return JSON.parse(localStorage.getItem(CACHE_KEY)) || {};
+    } catch {
+        return {};
+    }
+}
+
+function saveCache(cache) {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+}
+
+function getCached(city) {
+    const cache = loadCache();
+    const key = city.toLowerCase();
+
+    if (!cache[key] || Date.now() > cache[key].expiresAt) return null;
+    return cache[key].data;
+}
+
+function setCached(city, data) {
+    const cache = loadCache();
+    cache[city.toLowerCase()] = {
+        data,
+        expiresAt: Date.now() + CACHE_TTL_MS,
+    };
+    saveCache(cache);
+}
+
+
 /* =================== AMBIENTE =================== */
 const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
 
@@ -226,6 +260,25 @@ function renderDaily(daily) {
     dailySec.classList.remove("hidden");
 }
 
+function renderCityCard(city, data) {
+    const container = document.getElementById("results"); // add div no HTML
+    const card = document.createElement("section");
+    card.className = "weather-card";
+    card.innerHTML = `
+        <h2>${data.label}</h2>
+        <div class="weather-now"></div>
+        <div class="weather-daily"></div>
+    `;
+
+    container.appendChild(card);
+
+    // reaproveita funções existentes
+    renderCurrent(data.label, data.current, data.timezone);
+    renderDaily(data.daily);
+}
+
+
+
 /* Submit (só no navegador) */
 if (isBrowser) {
     if (!dayTpl) {
@@ -239,119 +292,139 @@ if (isBrowser) {
             const city = input.value.trim();
             if (!city) return;
 
-            setStatus("Buscando localização…");
-            btn && (btn.disabled = true);
+            setStatus(`Buscando clima de "${city}"...`);
+            btn.disabled = true;
+
+            // ✅ verifica cache antes de chamar API
+            const cached = getCached(city);
+            if (cached) {
+                console.log("[CACHE HIT]", city);
+                renderCityCard(city, cached);
+                setStatus("");
+                btn.disabled = false;
+                return;
+            }
 
             try {
                 const geo = await geocodeCity(city);
-                setStatus("Obtendo previsão…");
+                setStatus("Obtendo previsão...");
                 const data = await fetchForecast(geo.lat, geo.lon);
 
                 if (!data.current || !data.daily) throw new Error("Resposta inesperada da API.");
 
-                renderCurrent(geo.label, data.current, data.timezone);
-                renderDaily(data.daily);
+                const normalized = {
+                    label: geo.label,
+                    timezone: data.timezone,
+                    current: data.current,
+                    daily: data.daily,
+                };
+
+                // ✅ salva cache
+                setCached(city, normalized);
+
+                // ✅ cria card novo
+                renderCityCard(city, normalized);
+
                 setStatus("");
             } catch (err) {
                 console.error(err);
-                if (currentSec) currentSec.classList.add("hidden");
-                if (dailySec) dailySec.classList.add("hidden");
-                setStatus(err && err.message ? err.message : "Ocorreu um erro.", "error");
+                setStatus(err.message || "Erro desconhecido.", "error");
             } finally {
-                btn && (btn.disabled = false);
+                btn.disabled = false;
             }
         });
+
     }
 }
 
-/* =====================================
-   CONTADOR GLOBAL (só no navegador)
-   ===================================== */
-if (isBrowser) {
-    (function initSmartGlobalCounter() {
-        const valueEl = document.getElementById("visit-total");
-        const pillEl = document.querySelector(".visit-counter");
-        if (!valueEl || !pillEl) return;
+    /* =====================================
+       CONTADOR GLOBAL (só no navegador)
+       ===================================== */
+    if (isBrowser) {
+        (function initSmartGlobalCounter() {
+            const valueEl = document.getElementById("visit-total");
+            const pillEl = document.querySelector(".visit-counter");
+            if (!valueEl || !pillEl) return;
 
-        valueEl.textContent = "—";
-        const NAMESPACE = "projeto_clima_github_pages";
-        const KEY = "visitas_totais";
-        const SESSION_KEY = "gp-session-hit";
-        const alreadyInSession = () => { try { return sessionStorage.getItem(SESSION_KEY) === "1"; } catch { return false; } };
-        const markInSession = () => { try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { } };
+            valueEl.textContent = "—";
+            const NAMESPACE = "projeto_clima_github_pages";
+            const KEY = "visitas_totais";
+            const SESSION_KEY = "gp-session-hit";
+            const alreadyInSession = () => { try { return sessionStorage.getItem(SESSION_KEY) === "1"; } catch { return false; } };
+            const markInSession = () => { try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { } };
 
-        async function getCurrent() {
-            try {
-                const r = await fetch(`https://api.countapi.xyz/get/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`, { cache: "no-store" });
-                const j = await r.json();
-                return (j && typeof j.value === "number") ? j.value : 0;
-            } catch { return 0; }
-        }
+            async function getCurrent() {
+                try {
+                    const r = await fetch(`https://api.countapi.xyz/get/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`, { cache: "no-store" });
+                    const j = await r.json();
+                    return (j && typeof j.value === "number") ? j.value : 0;
+                } catch { return 0; }
+            }
 
-        async function hitCounter() {
-            try {
-                const r = await fetch(`https://api.countapi.xyz/hit/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`, { cache: "no-store" });
-                const j = await r.json();
-                return (j && typeof j.value === "number") ? j.value : 0;
-            } catch { return 0; }
-        }
+            async function hitCounter() {
+                try {
+                    const r = await fetch(`https://api.countapi.xyz/hit/${encodeURIComponent(NAMESPACE)}/${encodeURIComponent(KEY)}`, { cache: "no-store" });
+                    const j = await r.json();
+                    return (j && typeof j.value === "number") ? j.value : 0;
+                } catch { return 0; }
+            }
 
-        function fmt(n) { return new Intl.NumberFormat("pt-BR").format(n); }
-        function popNumber() { valueEl.classList.remove("pop"); void valueEl.offsetWidth; valueEl.classList.add("pop"); }
-        function playMilestone() {
-            pillEl.classList.remove("milestone"); void pillEl.offsetWidth; pillEl.classList.add("milestone");
-            if (!pillEl.querySelector(".spark")) { const s = document.createElement("div"); s.className = "spark"; pillEl.appendChild(s); }
-            setTimeout(() => { pillEl.classList.remove("milestone"); }, 1600);
-        }
-        const MILESTONES = [1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
-        const crossedMilestone = (prev, curr) => MILESTONES.some(m => prev < m && curr >= m);
+            function fmt(n) { return new Intl.NumberFormat("pt-BR").format(n); }
+            function popNumber() { valueEl.classList.remove("pop"); void valueEl.offsetWidth; valueEl.classList.add("pop"); }
+            function playMilestone() {
+                pillEl.classList.remove("milestone"); void pillEl.offsetWidth; pillEl.classList.add("milestone");
+                if (!pillEl.querySelector(".spark")) { const s = document.createElement("div"); s.className = "spark"; pillEl.appendChild(s); }
+                setTimeout(() => { pillEl.classList.remove("milestone"); }, 1600);
+            }
+            const MILESTONES = [1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+            const crossedMilestone = (prev, curr) => MILESTONES.some(m => prev < m && curr >= m);
 
-        (async () => {
-            const prevSessionVal = Number(sessionStorage.getItem("gp-prev-value") || "0");
-            let before = await getCurrent();
-            let after = before;
-            if (!alreadyInSession()) { after = await hitCounter(); markInSession(); }
-            valueEl.textContent = fmt(after);
-            popNumber();
-            try { sessionStorage.setItem("gp-prev-value", String(after)); } catch { }
-            if (crossedMilestone(before, after) || crossedMilestone(prevSessionVal, after)) { playMilestone(); }
+            (async () => {
+                const prevSessionVal = Number(sessionStorage.getItem("gp-prev-value") || "0");
+                let before = await getCurrent();
+                let after = before;
+                if (!alreadyInSession()) { after = await hitCounter(); markInSession(); }
+                valueEl.textContent = fmt(after);
+                popNumber();
+                try { sessionStorage.setItem("gp-prev-value", String(after)); } catch { }
+                if (crossedMilestone(before, after) || crossedMilestone(prevSessionVal, after)) { playMilestone(); }
+            })();
         })();
-    })();
-}
-
-/* =================== API PROGRAMÁTICA PARA TESTES =================== */
-async function getWeatherByPlaceName(name, options) {
-    options = options || {};// garante objeto e mantém length=2
-    const place = await geocodeCity(name, options);
-    const json = await fetchForecast(place.lat, place.lon, options);
-    if (!json || (typeof json !== 'object') || (!json.current && !json.hourly && !json.daily)) {
-        const e = new Error('Formato inesperado da API de previsão');
-        e.code = 'FORECAST_INVALID';
-        throw e;
     }
-    // monta resposta amigável para os testes (sem afetar UI)
-    const hourly = json.hourly ? {
-        time: json.hourly.time,
-        values: Object.fromEntries(Object.entries(json.hourly).filter(([k]) => k !== 'time')),
-        units: json.hourly_units || {}
-    } : undefined;
 
-    const current = json.current ? {
-        time: json.current.time,
-        values: Object.fromEntries(Object.entries(json.current).filter(([k]) => k !== 'time'))
-    } : undefined;
+    /* =================== API PROGRAMÁTICA PARA TESTES =================== */
+    async function getWeatherByPlaceName(name, options) {
+        options = options || {};// garante objeto e mantém length=2
+        const place = await geocodeCity(name, options);
+        const json = await fetchForecast(place.lat, place.lon, options);
+        if (!json || (typeof json !== 'object') || (!json.current && !json.hourly && !json.daily)) {
+            const e = new Error('Formato inesperado da API de previsão');
+            e.code = 'FORECAST_INVALID';
+            throw e;
+        }
+        // monta resposta amigável para os testes (sem afetar UI)
+        const hourly = json.hourly ? {
+            time: json.hourly.time,
+            values: Object.fromEntries(Object.entries(json.hourly).filter(([k]) => k !== 'time')),
+            units: json.hourly_units || {}
+        } : undefined;
 
-    return {
-        place: { name: place.label, latitude: place.lat, longitude: place.lon, timezone: json.timezone },
-        current,
-        hourly
-    };
-}
+        const current = json.current ? {
+            time: json.current.time,
+            values: Object.fromEntries(Object.entries(json.current).filter(([k]) => k !== 'time'))
+        } : undefined;
 
-// alias aceito em testes
-const getWeather = getWeatherByPlaceName;
+        return {
+            place: { name: place.label, latitude: place.lat, longitude: place.lon, timezone: json.timezone },
+            current,
+            hourly
+        };
+    }
 
-/* =================== EXPORTS (CommonJS) =================== */
-if (typeof module !== 'undefined') {
-    module.exports = { getWeatherByPlaceName, getWeather };
-}
+    // alias aceito em testes
+    const getWeather = getWeatherByPlaceName;
+
+    /* =================== EXPORTS (CommonJS) =================== */
+    if (typeof module !== 'undefined') {
+        module.exports = { getWeatherByPlaceName, getWeather };
+    }

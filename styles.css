@@ -576,3 +576,53 @@ body.weather-snow .metrics li {
 body.weather-snow input::placeholder {
     color: #4a4a4a !important;
 }
+
+/* ==== Resultados: múltiplas cidades (sem alterar footer) ==== */
+#results {
+  position: relative;
+  z-index: 1; /* fica acima do bg animado */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-top: 2rem;
+}
+
+.weather-card {
+  background: var(--card);
+  border: 1px solid var(--bord);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  backdrop-filter: blur(6px);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.weather-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 40px rgba(0,0,0,.45);
+}
+
+.weather-card h2 {
+  text-align: center;
+  font-size: 1.15rem;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+
+.weather-card .weather-now,
+.weather-card .weather-daily {
+  margin-top: 10px;
+}
+
+/* responsividade do grid de resultados */
+@media (max-width: 900px) {
+  #results {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  #results {
+    grid-template-columns: 1fr;
+  }
+}
